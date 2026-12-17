@@ -22,8 +22,10 @@ Clonez le dépôt, puis accédez au dossier du projet.
 
 ## Lancement
 
-python3 gui.py
+py src\gui.py
 
+## Tests
+py -m pytest
 ## Utilisation
 
 1. Saisir le nombre de joueurs et leurs pseudo2.

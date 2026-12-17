@@ -41,7 +41,7 @@ class PlanningPokerApp:
         self.player_count = tk.StringVar(value="2")
         self.rule_name = tk.StringVar(value=AVAILABLE_RULES[0].name)
         self.backlog_path = tk.StringVar(
-            value=str(Path(__file__).resolve().parent / "exemples" / "backlog.json")
+            value=str(Path(__file__).resolve().parent.parent / "exemples" / "backlog.json")
         )
         self.status = tk.StringVar(value="Préparez votre session pour commencer.")
         self.players_summary = tk.StringVar()

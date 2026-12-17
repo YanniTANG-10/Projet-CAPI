@@ -32,7 +32,7 @@ def main() -> int:
         "backlog",
         nargs="?",
         type=Path,
-        default=Path(__file__).resolve().parent / "exemples" / "backlog.json",
+        default=Path(__file__).resolve().parent.parent / "exemples" / "backlog.json",
         help="Chemin du backlog JSON (facultatif).",
     )
     args = parser.parse_args()
