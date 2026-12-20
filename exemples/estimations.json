@@ -1,0 +1,20 @@
+{
+  "regle": "Unanimité (stricte)",
+  "fonctionnalites": [
+    {
+      "id": "F1",
+      "titre": "Rechercher un livre par titre",
+      "difficulte": 1
+    },
+    {
+      "id": "F2",
+      "titre": "Emprunter un livre disponible",
+      "difficulte": 2
+    },
+    {
+      "id": "F3",
+      "titre": "Recevoir un rappel avant la date de retour",
+      "difficulte": 2
+    }
+  ]
+}
