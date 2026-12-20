@@ -36,7 +36,7 @@ Fichier d’instructions pour agent versionné (`CLAUDE.md`, `AGENTS.md`…) : n
 - **Ce que nous avons changé ou rejeté, et pourquoi** : remplacement du message système détaillé par des indications permettant de corriger le problème. Le chemin de la capture contenait « baklog.json » au lieu de « backlog.json ».
 
 ### 2026-11-15 : Relecture de la logique des règles et de la validation des joueurs (US-01, US-04, US-07)
-- **Demande (résumé fidèle)** : relire `game.py` (règles de validation, `validate_player_count`, `validate_players`).
+- **Demande (résumé fidèle)** : relire `game.py` (règles de validation, `validate_player_count`, `validate_players`).Nous ne lui avons pas demandé de rédiger des cas de test ni d’écrire des tests automatisés.
 - **Résultat** : Quatres remarques : Une erreur de logique qui concernait l'affichage et sortie prématurés de l'étape de verification de l'unanimité;  la détection des doublons utilise `lower()`, donc « Straße » et « STRASSE » passent, `casefold()` les détecterait ; `StrictRule` renvoie `-1` ou `-2` quand tous les joueurs jouent café ou « ? », alors que notre décision dit qu'une carte café force un revote, et aucun test ne le couvre ; un seul vote est validé par `StrictRule` (non bloquant, le minimum de 2 joueurs est garanti en amont).
 - **Ce que nous avons vérifié** : cas limites exécutés par Claude : 1 joueur, 0 et nombre négatif, pseudos vides, doublons avec espaces, majuscules et accents, votes `[5,5,8]`, `[5,5,5]`, `[0,0,0]`, `[5,8,5]`, `[]`. Tous les résultats attendus sont corrects. 
 - **Ce que nous avons changé ou rejeté, et pourquoi** : Après adoption des remarques pertinentes liés à la validation des joueurs ainsi que des règles
