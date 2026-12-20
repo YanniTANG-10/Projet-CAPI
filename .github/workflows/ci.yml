@@ -19,3 +19,13 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install pytest
       - run: python -m pytest
+      - name: Générer la documentation du moteur
+        run: |
+          python -m pip install pdoc
+          python -m pdoc src/game.py -o site
+      - name: Publier l’artefact de documentation
+        uses: actions/upload-artifact@v4
+        with:
+          name: documentation
+          path: site/
+          if-no-files-found: error

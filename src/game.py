@@ -1,9 +1,16 @@
 """Données de la session et chargement du backlog, sans interface."""
 
+from __future__ import annotations
+
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 minimumOfPlayers = 2
+COFFEE = -1
+QUESTION = -2
+
+
 class ValidationRule:
     """Règle qui décide si les votes d'un tour valident l'estimation."""
 
@@ -46,11 +53,6 @@ class MedianRule(ValidationRule):
         sorted_votes = sorted(votes)
         return sorted_votes[len(sorted_votes) // 2]
 
-        
-        
-       
-
-
 AVAILABLE_RULES = [StrictRule(), MedianRule()]
 
 
@@ -59,11 +61,82 @@ def get_rule(name: str) -> ValidationRule:
         if rule.name == name:
             return rule
     raise ValueError(f"Règle inconnue : {name}")
+
+
 @dataclass
 class Session:
     players: list[str]
     backlog: list[dict[str, str]]
     rule: ValidationRule
+    estimates: list[int] = field(default_factory=list)
+    round_number: int = 1
+
+    @property
+    def current_feature(self) -> dict[str, str] | None:
+        if len(self.estimates) == len(self.backlog):
+            return None
+        return self.backlog[len(self.estimates)]
+
+    def resolve_round(self, votes: list[int]) -> int | None:
+        if self.current_feature is None:
+            raise ValueError("Le backlog est déjà estimé.")
+        if not votes or len(votes) != len(self.players):
+            raise ValueError("Chaque joueur doit voter avant la révélation.")
+        if all(vote == COFFEE for vote in votes):
+            return COFFEE
+        estimate = self.rule.is_validated(votes, self.round_number)
+        if estimate is None:
+            self.round_number += 1
+        else:
+            self.estimates.append(estimate)
+            self.round_number = 1
+        return estimate
+
+    def export_results(self, path: Path):
+        if self.current_feature is not None:
+            raise ValueError("Terminez l’estimation du backlog avant de l’exporter.")
+        _write_json(
+            path,
+            {
+                "regle": self.rule.name,
+                "fonctionnalites": [
+                    {**feature, "difficulte": estimate}
+                    for feature, estimate in zip(self.backlog, self.estimates)
+                ],
+            },
+        )
+
+    def save(self, path: Path):
+        if self.current_feature is None:
+            raise ValueError("Le backlog est déjà estimé.")
+        _write_json(
+            path,
+            {
+                "joueurs": self.players,
+                "regle": self.rule.name,
+                "fonctionnalites": self.backlog,
+                "estimations": self.estimates,
+                "index_courant": len(self.estimates),
+                "tour": self.round_number,
+            },
+        )
+
+
+def _write_json(path: Path, data: dict):
+    content = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
+    temporary_path = None
+    try:
+        with NamedTemporaryFile(
+            mode="w", encoding="utf-8", dir=path.parent, delete=False
+        ) as temporary:
+            temporary_path = Path(temporary.name)
+            temporary.write(content)
+        temporary_path.replace(path)
+        temporary_path = None
+    finally:
+        if temporary_path is not None:
+            temporary_path.unlink(missing_ok=True)
+
 
 def validate_player_count(count: int) -> int:
     if count < minimumOfPlayers:
@@ -85,8 +158,40 @@ def validate_players(players: list[str]) -> list[str]:
 
 def load_backlog(path: Path) -> list[dict[str, str]]:
     """Charge les fonctionnalités et vérifie leur structure."""
+    return _validate_backlog(_read_json(path))
+
+
+def load_session(path: Path) -> Session:
+    data = _read_json(path)
+    backlog = _validate_backlog(data)
+    players = data.get("joueurs")
+    if not isinstance(players, list) or any(not isinstance(name, str) for name in players):
+        raise ValueError("La sauvegarde doit contenir une liste de pseudos.")
+    players = validate_players(players)
+
+    rule_name = data.get("regle")
+    if not isinstance(rule_name, str):
+        raise ValueError("La règle est absente de la sauvegarde.")
+    rule = get_rule(rule_name)
+
+    estimates = data.get("estimations")
+    if not isinstance(estimates, list) or any(
+        type(value) is not int or value < 0 for value in estimates
+    ):
+        raise ValueError("Les estimations de la sauvegarde doivent être des entiers positifs ou nuls.")
+    index = data.get("index_courant")
+    if type(index) is not int or index != len(estimates) or index >= len(backlog):
+        raise ValueError("La progression de la sauvegarde est incohérente avec le backlog.")
+    round_number = data.get("tour")
+    if type(round_number) is not int or round_number < 1:
+        raise ValueError("Le numéro de tour de la sauvegarde est invalide.")
+
+    return Session(players, backlog, rule, estimates, round_number)
+
+
+def _read_json(path: Path):
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
+        return json.loads(path.read_text(encoding="utf-8"))
     except FileNotFoundError as error:
         raise ValueError(f"Fichier introuvable : {path.name}. Vérifiez le nom ou sélectionnez un fichier existant.") from error
     except IsADirectoryError as error:
@@ -100,6 +205,8 @@ def load_backlog(path: Path) -> list[dict[str, str]]:
     except UnicodeError as error:
         raise ValueError("Encodage invalide. Enregistrez le fichier en UTF-8.") from error
 
+
+def _validate_backlog(data) -> list[dict[str, str]]:
     if not isinstance(data, dict):
         raise ValueError("Le backlog doit être un objet JSON.")
     features = data.get("fonctionnalites")
