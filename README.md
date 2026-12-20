@@ -65,5 +65,11 @@ Dans [GitHub Actions](https://github.com/YanniTANG-10/Projet-CAPI/actions/workfl
 - `src/main.py` permet de charger un backlog et d’afficher la session en ligne de commande.
 
 ## Choix et limites
+L'architecture de ce projet ainsi que les décisions de conception sont consignées dans des documents ADR
 
-<!-- À rédiger par le binôme en 5 à 10 lignes. -->
+### Choix de conception
+**Langage et framework d'interface (ADR-01, accepté)** : nous avons abandonné ASP.NET/ WPF, que l'équipe connaissait mieux, pour choisir Python et Tkinter, afin de mettre en pratique par avance le contenu du cours de Python de ce semestre et de nous familiariser avec son écosystème.
+**Règle de pause avec la carte « café » (ADR-02, accepté)** : il est stipulé que la mise en pause de la partie doit recueillir l'accord unanime de tous les joueurs, et non être décidée par un joueur isolé. Si seule une partie des joueurs joue la carte « café », un nouveau tour de vote est organisé conformément aux règles ; ce n'est que lorsque tous les joueurs jouent la carte « café » que la progression en cours est sauvegardée, afin de pouvoir reprendre plus tard à partir de ce point.
+### Limites connues
+**Coût d'apprentissage technique (ADR-01)** : par rapport à l'adoption directe d'une stack technique déjà maîtrisée par l'équipe, le choix de Python présente le risque de ne pas être suffisamment maîtrisé dès la phase initiale.
+**Compromis lié au mécanisme de pause (ADR-02)** : exiger l'accord unanime sur la carte « café » garantit l'équité, mais lorsqu'une partie seulement des joueurs souhaite faire une pause, un tour de vote supplémentaire est nécessaire ; en outre, des pauses trop fréquentes pourraient empêcher d'achever l'estimation dans les délais.

@@ -1,7 +1,7 @@
 # ADR-02 : \<décisions sur les règles de validation de carte café\>
 
 - **Date** : 21/11/2026  
-- **Statut** : proposée  
+- **Statut** : accepté  
 - **Auteurs** : binôme 1  
 - **Liens** : US-03
 
