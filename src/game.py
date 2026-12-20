@@ -25,6 +25,17 @@ class StrictRule(ValidationRule):
     name = "Unanimité (stricte)"
 
     def is_validated(self, votes: list, round_number: int = 1):
+        """Valide une estimation seulement quand tous les joueurs ont choisi la même valeur.
+
+        `votes` contient les cartes jouées pendant le tour. 
+        `round_number` indique le numéro du tour. La règle stricte exige l’unanimité à chaque tour.
+
+        Renvoie la valeur commune si les votes sont unanimes et numériques,
+        ou `None` si un nouveau vote est nécessaire. Lève `ValueError` si
+        la liste des votes est vide.
+
+        Table de décision R2, lignes 1, 2 et 6.
+        """
         if not votes:
             raise ValueError("Votes non trouvables")
         for vote in votes:
@@ -40,6 +51,19 @@ class MedianRule(ValidationRule):
     name = "Médiane"
 
     def is_validated(self, votes: list, round_number: int = 1):
+        """Applique l’unanimité au premier tour, puis la médiane aux tours suivants.
+
+        `votes` contient les cartes jouées pendant le tour. 
+        `round_number` indique le numéro du tour, à partir de 1.
+
+        Renvoie la valeur commune si le premier tour est unanime, ou la
+        médiane à partir du deuxième tour. Avec un nombre pair de votes,
+        la médiane retenue est la plus grande des deux valeurs centrales.
+        Renvoie `None` si le premier tour est non unanime ou si une carte
+        spéciale est jouée. Lève `ValueError` si la liste est vide.
+
+        Table de décision R2, lignes 3 à 5.
+        """
         if not votes:
             raise ValueError("Aucun vote à valider.")
         for vote in votes:
@@ -78,6 +102,21 @@ class Session:
         return self.backlog[len(self.estimates)]
 
     def resolve_round(self, votes: list[int]) -> int | None:
+        """Traite un tour complet et met à jour la progression de la session.
+
+        `votes` contient une carte par joueur pour la fonctionnalité courante.
+
+        Renvoie l’estimation retenue et passe à la fonctionnalité suivante
+        si la règle valide le tour. Renvoie `None` et incrémente le numéro
+        du tour si les joueurs doivent revoter. Renvoie `COFFEE` si tous
+        les joueurs choisissent Café. Dans ce cas, la progression est
+        conservée pour que l’interface puisse enregistrer la partie.
+
+        Lève `ValueError` si le backlog est terminé ou si le nombre de
+        votes ne correspond pas au nombre de joueurs.
+
+        Table de décision R2, lignes 7 et 8.
+        """
         if self.current_feature is None:
             raise ValueError("Le backlog est déjà estimé.")
         if not votes or len(votes) != len(self.players):
