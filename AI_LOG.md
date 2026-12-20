@@ -80,6 +80,12 @@ Fichier d’instructions pour agent versionné (`CLAUDE.md`, `AGENTS.md`…) : n
 - **Vérification par Codex** : génération locale de `game.html` avec la commande du workflow. L’artefact GitHub sera vérifié lors d’un run après la mise en ligne de la configuration.
 - **Choix d’implémentation** : pdoc cible le module `src/game.py`, qui contient le moteur de règles. Le HTML est généré dans la CI et n’est pas versionné.
 
+### 2026-12-20 : Mise à jour des informations techniques du README
+- **Outil** : Codex, GPT-6, mode agent.
+- **Demande (résumé fidèle)** : compléter les éléments du README dont la rédaction peut être assistée par l’IA.
+- **Fichier concerné** : `README.md`.
+- **Résultat** : ajout du badge de CI et des liens vers des exemples JSON, précision des prérequis et de l’accès à la documentation générée. Le binôme rédige le contenu de « Choix et limites ».
+
 ## Bilan (à compléter en séance 4, 3 lignes)
 
 - Nombre d’entrées et de propositions rejetées ou corrigées : à compléter.
