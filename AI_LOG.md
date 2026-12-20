@@ -48,6 +48,38 @@ Fichier d’instructions pour agent versionné (`CLAUDE.md`, `AGENTS.md`…) : n
 - **Ce que nous avons changé ou rejeté, et pourquoi** : N/A
 
 
+### 2026-12-20 : Vote local et validation (US-05, US-06, US-07, US-9, US-11)
+- **Outil** : Codex, GPT-6, mode agent.
+- **Demande (résumé fidèle)** : rendre la partie jouable du premier tour à la dernière estimation en utilisant les règles existantes.
+- **Fichiers concernés** : `src/game.py`, `src/gui.py`.
+- **Résultat** : vote tour à tour, révélation commune, relance et passage à la fonctionnalité suivante. Les méthodes existantes des règles stricte et médiane restent utilisées par le moteur.
+- **Vérification par Codex** : les 8 tests existants passent. Le parcours manuel du moteur a montré qu’un vote 5/8 en règle stricte relance le tour et qu’un vote 5/5 valide l’estimation.
+- **Choix d’implémentation** : les cartes disparaissent entre deux joueurs et le joueur suivant ouvre son tour après avoir reçu l’appareil. La carte « ? » invite à clarifier le besoin avant de revoter.
+
+### 2026-12-20 : Export JSON des estimations (séance 3, bloc D)
+- **Outil** : Codex, GPT-6, mode agent.
+- **Demande (résumé fidèle)** : exporter les estimations du backlog et la règle utilisée à la fin de la partie.
+- **Fichiers concernés** : `src/game.py`, `src/gui.py`.
+- **Résultat** : la dernière validation ouvre la boîte de dialogue d’export. Une annulation ou une erreur permet de réessayer depuis l’écran de fin.
+- **Vérification par Codex** : lecture d’un JSON produit par le moteur avec la règle stricte et les trois fonctionnalités du backlog d’exemple estimées à 5, 3 et 8.
+- **Choix d’implémentation** : chaque fonctionnalité garde ses champs et reçoit un champ `difficulte`. Le fichier est écrit avant de remplacer la destination.
+
+### 2026-12-20 : Carte café, sauvegarde et reprise (US-02, US-03)
+- **Outil** : Codex, GPT-6, mode agent.
+- **Demande (résumé fidèle)** : enregistrer l’avancement quand tous les joueurs choisissent Café et permettre la reprise depuis le menu.
+- **Fichiers concernés** : `src/game.py`, `src/gui.py`.
+- **Résultat** : une sauvegarde garde les joueurs, la règle, le backlog, les estimations, la position et le tour actuels. Le menu propose de reprendre cette partie. Une carte Café jouée par une partie des joueurs déclenche un nouveau tour.
+- **Vérification par Codex** : manipulation manuelle du moteur. Deux estimations ont été conservées et la partie rechargée a repris sur la troisième fonctionnalité.
+- **Choix d’implémentation** : le tour interrompu reprend avec le même numéro et des votes vides. Le retour au menu intervient après l’enregistrement réussi.
+
+### 2026-12-20 : Configuration de la CI et commandes du README (séance 3, bloc C2)
+- **Outil** : Codex, GPT-6, mode agent.
+- **Demande (résumé fidèle)** : générer et publier automatiquement la documentation du moteur et actualiser les instructions de lancement et d’utilisation.
+- **Fichiers concernés** : `.github/workflows/ci.yml`, `README.md`.
+- **Résultat** : ajout de pdoc et de l’artefact `documentation`. Le README présente les commandes, le parcours et les formats JSON. Les docstrings, les tests et les justifications du binôme restent à sa charge.
+- **Vérification par Codex** : génération locale de `game.html` avec la commande du workflow. L’artefact GitHub sera vérifié lors d’un run après la mise en ligne de la configuration.
+- **Choix d’implémentation** : pdoc cible le module `src/game.py`, qui contient le moteur de règles. Le HTML est généré dans la CI et n’est pas versionné.
+
 ## Bilan (à compléter en séance 4, 3 lignes)
 
 - Nombre d’entrées et de propositions rejetées ou corrigées : à compléter.
