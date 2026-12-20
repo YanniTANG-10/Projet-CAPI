@@ -1,0 +1,26 @@
+{
+  "joueurs": [
+    "1",
+    "2"
+  ],
+  "regle": "Unanimité (stricte)",
+  "fonctionnalites": [
+    {
+      "id": "F1",
+      "titre": "Rechercher un livre par titre"
+    },
+    {
+      "id": "F2",
+      "titre": "Emprunter un livre disponible"
+    },
+    {
+      "id": "F3",
+      "titre": "Recevoir un rappel avant la date de retour"
+    }
+  ],
+  "estimations": [
+    1
+  ],
+  "index_courant": 1,
+  "tour": 1
+}
