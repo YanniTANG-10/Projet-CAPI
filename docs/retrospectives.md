@@ -23,6 +23,7 @@ Chacun écrit **seul 1 idée par colonne**, puis mise en commun.
 | 1 | Limiter chaque PR à une US  | Tous les PR de s4 sont sur qu’une issue. |
 | 2  | Ajouter le test unitaire avant le code | Chaque PR de s4 inclut les tests qui passent et sont écrits avant le code. |
 
+lien de générer la documentation: https://github.com/YanniTANG-10/Projet-CAPI/actions/runs/50659254057
 ---
 
 ## Partie B : rétrospective de fin de projet (séance 4, 3 questions)
